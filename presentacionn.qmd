@@ -1,0 +1,604 @@
+---
+title: "Mass Loss of Dark Matter Satellites in Cluster Environments"
+subtitle: "Finding Systematic and Physical Relationships"
+format:
+  revealjs:    
+    theme: [dark, style.css]
+    slide-number: true
+    fig-align: center
+    transition: slide
+    background-transition: fade
+    footer: "DM Satellite Mass Loss"
+execute:
+  echo: false
+---
+# Introduction
+
+To give an insight into what is the problem that we will be talking about, first let's start with an analogy.
+
+**How do scientists predict the weather?**
+
+## Meteorology
+
+To predict the weather, meteorologists create a map with:
+
+- _Temperature_
+- _Atmospheric pressure_
+- _Humidity_
+- _Speed and wind direction_
+- Etc...
+
+## Meteorology {background-image="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdjNlcmNrZmIwOGgyMHZkMXR3aGlkbTRnMzdodHB0dG1nam9wcnZxNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/dB02qtDssTnTN6uxVo/giphy.gif" background-opacity="0.15"}
+
+- The weather is a **chaotic system**, but could it be predictable? Does it have a pattern?
+
+- Meteorologists have recollected data since the 1940s to answer this, and have created many models.
+
+- Regardless, the problem is complex, even with so much data and different variables, they cannot **fully** predict the weather.
+
+## Our Investigation {background-image="Captura%20de%20pantalla%20de%202026-08-31%2021-54-25.png" background-opacity="0.15"}
+
+And this is similar to our problem: 
+
+:::{.callout-important style="font-size: 1.8em;"}
+We study the **evolution of mass through time**, of a Dark Matter satellite falling in a cluster.
+:::
+
+This means we have orbital variables and physical parameters. A _lot of variables_, **just like the weather**. 
+
+:::{.callout-note}
+To understand the data and the problem, we will see simple graphics. To understand the physics and, **like meteorologists**, try to _predict_ the mass loss in a satellite. 
+:::
+
+## Motivation
+
+:::{.callout}
+Our data comes from a DM simulation, full of physical mechanisms in these environments:
+:::
+
+- **Tidal stripping** depends on the environment — denser clusters strip mass faster
+- **Harassment** by other clusters create disruptions in mass, gaining and losing mass. 
+
+**_Perpendicular velocity_** is important in these effects; This is one of a few tied to satellite mass loss found in previous studies (Rory Smith).
+
+::: {.callout-note}
+Can we use perp. velocity -or other variables- to predict how fast a satellite loses mass? 
+:::
+
+
+## ML
+
+We want to find relationships in Mass Loss (ML) and their orbital/temporal parameters:
+
+::: {.incremental}
+- Does the **mass** make it lose it faster?
+- Does the **concentration** of the cluster matter?
+- What if it recently **merged** with another object?
+:::
+
+To find these answers, we will take a first look at the data itself:
+
+## First Look: Evolution Lines
+
+![](media/videos/evolution_reveal/1080p60/EvolutionLinesReveal.mp4){fig-align="center"}
+
+
+## The Data
+
+We have:  
+
+:::{.incremental}
+
+- **1915 satellites** (after filtering*) across **44 clusters**
+- Each cluster hosts between **18 and 109 satellites**
+- We have short lived (~2 Gyr) and long lived (~10 Gyr) satellites.
+
+:::
+
+Regardless of the chaos, are there variables that can predict ML? That's why we will be using Machine Learning (ML²), to find out.
+
+
+## Preparing for ML²
+
+However, we need to be carefull. Satellites have:
+
+:::{.incremental}
+
+- **Orbital** variables (Mass, velocity, time of infall, cluster concentration)
+
+- **Non-Predictive** variables (Time to pericenter, pericenter distance, peak mass)
+
+:::
+
+:::{.callout-caution style="font-size: 1.4em;"}
+To predict how fast mass is lost, pericenter distance will give a obvious hint to the ML² model.
+:::
+
+## ML²
+
+That's why we'll have a two systems:
+
+- **Orbital only** variables: _Data that isn't measured after infall_. 
+- And with **all variables**: _Data that has information after infall_.
+
+Can we predict Mass Loss with only pre-infall variables? (Fully predictable system)
+
+:::{.callout-important}
+
+We'll explore these variables; first by taking a look at the data by discriminating between variables.
+
+:::
+
+## EDA
+
+![](evolutionary_styled.png){fig-align="center"}
+
+:::{style="font-size: .8em;"}
+- Direct relationship **→** Low peri. distance = Fast and high mass loss.
+- **Pericenter distance** is important for mass loss (as previusly found by Rory Smith)
+- But this is a **Non-predictive value**, it spoils that the object will lose mass, since it is measured *__after infall__* .
+:::
+
+
+## But It's Not That Simple
+
+- We've seen **6 examples** out of 1915 satellites...
+- Two satellites can share low peri. distance but show **very different** evolution lines
+- We cannot reliably predict mass-loss from peri. distance alone
+
+
+
+
+## A New Variable: Time to Reach X% Mass
+
+To analyze the variables, we need a new one representing ML:
+
+- **Time** to reach a mass percentage
+- E.g., time to reach **75%** total mass (lost 25%)
+- Also **50%** and **25%** mass
+
+This new variable can reflect the differences in each sat. and their effects on ML.
+
+##
+
+:::: {.columns}
+::: {.column width="58%"}
+![](histogramas_masa_rperi_perionly.png){fig-align="center" width="100%" #fig-discriHist75}
+:::
+
+::: {.column width="42%"}
+- **Low pericenter distance** vs **high peri. distance** satellites
+- Expectation: low rperi → lost mass early → low time value
+- Result: **_The expectation is true_**; seen in the difference in the mean of the two populations (@fig-discriHist75)
+:::
+::::
+
+## New Interesting Variables
+
+With the histogram approach, we found these variables affect the mass loss:
+
+:::: {.columns}
+::: {.column width="50%"}
+- `Cluster mass at infall`
+- `Mass ratio (sat/cluster)`
+- `Pericenter time`
+- `Cluster concentration`
+:::
+::: {.column width="50%"}
+- `Perpendicular vel.`
+- `Pericenter dist.`
+- `Mass at infall`
+- `Peak mass mean`
+- `Spin of the cluster`
+:::
+::::
+
+## Two Types of Variables
+
+- **Cluster variables**: only **_44 unique values_** — one per cluster, shared by various satellites.
+- **Satellite variables**: unique per satellite, **_1915 unique values_**
+
+::: {.callout-tip style="font-size:1.2em"}
+Satellite to cluster **mass ratio** is correlated to the mass variable itself — if ratio affects mass loss, the same effect will appear in satellite mass.
+:::
+
+## Dist. to peri and the perpendicular vel.
+
+:::: {.columns}
+
+::: {.column width="73%"}
+![](vperpinf_75mass_rperi_combined.png){fig-align="center"}
+:::
+
+::: {.column width="27%"}
+- High Δ Median of Y axis 
+  
+  ↓
+- High `perpendicular velocity`
+  
+  ↓
+- High `pericenter dist.`
+  
+  ↓
+- Low `mass loss`
+
+:::
+
+::::
+
+## Dist. to peri and the perpendicular vel.
+
+:::: {.columns}
+
+::: {.column width="73%"}
+![](20260910215307.png){fig-align="center"}
+:::
+
+::: {.column width="27%"}
+- `Peri. distance` depends `perp. vel.`
+-  Mass loss is by `perpendicular velocity`.
+:::
+::::
+
+::: {.callout-important style="font-size: 1.2em"}
+Correlated variables show us the bigger picture.
+:::
+
+## Which Variables Affect Mass-Loss?
+
+![](fml_b4inf_75mass_peakmmean_combined.png){fig-align="center"}
+
+_**Higher peak masses**_ ↔ _**Faster ML**_ [|]{style="font-size: 1.5em;"} **Higher mass lost** before infall
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_massinf_combined.png){fig-align="center"}
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_mclinf_combined.png){fig-align="center"}
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_mratInf1_combined.png){fig-align="center"}
+
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_snapinf_combined.png){fig-align="center"}
+
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_snaptkperisnap_combined.png){fig-align="center"}
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_conc_combined.png){fig-align="center"}
+
+## Which Variables Affect Mass-Loss?
+
+![](rperi_75mass_peakmmean_combined.png){fig-align="center"}
+
+## Resumed List of variables
+
+From most influential to least:
+
+- Perpendicular velocity
+
+- Peak mass
+
+- Sat. Mass at infall
+
+- Time to Pericenter 
+
+- Sat./Cluster mass ratio
+
+- Time to infall
+
+- Cluster DM concentration
+
+- Cluster shape
+
+- Cluster Spin
+
+## Resumed List of variables
+
+This shows us that the difference we made before was correct, we need to watch out for cluster and satellite variables. The most effective are the satellite-unique variables. Meanwhile the cluster-unique, since there are only 44 clusters, do not give a clear picture for mass loss.
+
+Although this is the case, the best variables look to be the physical variables (velocity and mass), where the second best variables (most likely indirect effects), seem to be time variables (Time to peri, Time to ).
+
+:::{.callout-note}
+We also find if we measure the time to get to x% of mass since the **PERICENTER**, we have all of the before seen variables' effects amplified. We specifically have bigger deltas. For example, for Time since infall, we see a bigger mass loss effect than the normal 75%mass measured since infall. The data itself is measured since pericenter, which we know is the exact time where the satellite is most affected by the environment, causing massive mass loss. This means that the effect of these variables can be reflected in later stages of evolution of the satellites, precisely after the time of pericenter. 
+:::
+
+## What if it was measured since pericenter?
+
+It actually changes the mass loss. Before, there was almost no effect in Time to infall:
+
+| | |
+|---|---|
+| ![](discriminant_plots/mclinf_75perimass_snapinf_combined.png) | ![](mclinf_75mass_snapinf_combined.png) |
+
+## Measuring since pericenter
+
+This approach tells us these variables also affect mass loss:
+
+- Time of infall = Time to pericenter (Strongest)
+
+- Time since last merger
+
+- Cluster Spin
+
+- Time to peak mass (Weakest)
+
+
+## Machine learning
+
+So now, how can we apply machine learning to this problem?
+
+First we will try this concept with a decision tree. This essentially is a system that for each variable in a satellite, the tree will decide how to divide the data as to get the lowest error in the assigned parameter.
+
+Before seeing how our first tree behaves, we need to see what variables we use for each system...
+
+## Model "ALL" — all variables except excluded
+<details>
+<summary><strong>Todas las variables (43 variables)</strong></summary>
+
+- Perp. velocity at infall
+- Fraction of mass lost since peak
+- Distance to pericenter
+- Time to infall since pericenter [Gyr]
+- Satellite Peak Mass
+- Satellite Mass at Infall
+- Cluster Mass
+- Mass Ratio at Infall — Satellite/Cluster
+- Mass Loss Fraction Before Infall
+- Time to infall (Universe)
+- Peak Mass Snapshot
+- Time of Infall [Gyr]
+- Time to pericenter [Gyr]
+- fdminf
+- snaptkpeaksnap
+- vtotinf
+- inftkpeaksnap
+- When it fell since pericenter (Universe time)
+- peritkpeaksnap
+- treeidsat
+- treeidhost
+- tlookback_peri
+- Time to infall since pericenter [Gyr]
+- Halo Concentration
+- Cluster Shape (b/a Ratio)
+- ctoa
+- Time when cluster merged
+- Cluster Spin (Bullock Parameter)
+- Peak mass
+- Peak Mass Snapshot
+- finalmass
+- Mass lost before infall (%)
+- masslostP
+- 50%mass
+- 50%massperi
+- 25%mass
+- 25%massperi
+- 75%mass
+- 75%massperi
+- Number of Satellites in Cluster
+- Time since last mass loss (75%-50%)
+- Time to pericenter ince infall
+- mlr8_75-25
+
+</details>
+
+<details>
+<summary><strong>**Variables excluidas** (14 variables — leakage, IDs, o redundantes):</summary></strong>
+
+- fdminf
+- snaptkinfsnap
+- treeidsat
+- treeidhost
+- ctoa
+- 50%mass
+- 75%mass
+- 25%mass
+- 50%massperi
+- 75%massperi
+- 25%massperi
+- passed_above_1
+- Mass Ratio at Infall — Satellite/Cluster
+- fastML?
+- Mass lost before infall (%)
+
+</details>
+
+---
+
+## Model "PREDIC" — hand-picked physical predictors
+
+**Variables predictoras seleccionadas** (9 variables):
+
+- Mass Loss Fraction Before Infall
+- Mass Ratio at Infall — Satellite/Cluster
+- Perp. velocity at infall
+- Halo Concentration
+- Cluster Spin (Bullock Parameter)
+- Time of Infall [Gyr]
+- Number of Satellites in Cluster
+- Peak mass
+- Cluster Shape (b/a Ratio)
+
+
+**Target variable**: 75%mass
+::: {.callout-note}
+These 9 variables were selected based on the earlier discrimination analysis (contour plots, KS tests, bootstrap medians) as the ones showing a systematic, physically meaningful relationship with mass-loss timing.
+:::
+:::
+::::
+
+## Variable Count Summary
+
+| Group | N° Variables | Description |
+|-------|:---:|---|
+| **Total available** | 47 | All columns in `df_sat` |
+| **Excluded** | 15 | IDs, direct leakage of the target, redundant mass thresholds |
+| **ALL model** | 32 | Everything except excluded |
+| **PREDIC model** | 9 | Curated physically-motivated subset |
+
+::: {.callout-important}
+The "ALL" model intentionally still contains variables with partial information leakage risk (e.g. `peaksnap`, `finalmass`) — comparing it against "PREDIC" tests whether a small, interpretable feature set performs comparably to using everything available.
+:::
+
+## First decision tree
+
+![](regrTree-6_depth-0.7train_size.png){fig-align="center"}
+
+#
+
+![](learning_curve_75mass.png){fig-align="center"}
+
+Overfitting!!
+
+## But did we see the variables that we expected?
+
+Before we knew these variables were significant, either by direct or indirect ML:
+
+- V. perp. at infall
+- Mass ratio at infall
+- Final mass
+- Peak mass
+- Time to infall = peri. 
+- Cluster Concentration
+- Time to infall since peri.
+- Cluster Concentration
+
+## Feat. importance
+
+![](Feat_imp.png)
+
+- We find some variables! Perpendicular velocity, peak mass, concentration, etc...
+
+## Moving forward
+
+We need to take a look at the physical variables and their relationship to time variables, and see if they affect each other.
+
+It is also valuable to take a look at changing the measuring time to Time since pericenter. Since it will show more clearly the late effects of mass loss that can't be seen early. Since in the original data we are looking at the time since infall, we see the effects of only pre-infall variables. (Or maybe the fact that tksnaptkperi doesn't eliminate the data before infall, maybe this missing data gives more information?)
+
+Also, it is maybe a possibility to see the rate (how fast is it losing mass) of mass loss. And see if any of the before seen variables make mass loss rate faster or slower. To do that we could make a 'derivative' line near 75%mass was measured. And see the difference in how fast is it moving. Also, take a look at changin the amount of data discriminated while creating the high and low groups (change between q55-q45 to q65-q35 or even q75-q25), always caring for not eliminating too much data. Add symbols and animations for understanding the graphs if we even show them. Also create maybe categorical variables (If mass > 13.5, is a massive sat or cluster, etc...), for simplification of division of groups.
+
+Añadir emojis? 
+
+Añadir muchas imagenes...
+
+## Which Variables Affect Mass-Loss Timing? — List {.smaller}
+
+
+:::: {.columns}
+::: {.column width="50%"}
+**Affects time to 75% mass**
+
+- `snapinf` <small>(mild link to rperi)</small>
+- `vperpinf` <small>(1-to-1 with rperi)</small>
+- `tsnaptktperi` <small>(~no link to rperi)</small>
+- `massinf`
+- `snaptkperisnap`
+- `tlookback_peri` <small>(mild effect on rperi/75%mass)</small>
+- `snapperi` <small>(very mild, like tlookback_peri)</small>
+- `25%mass` <small>(faster 25% → faster 50%; medium link to rperi)</small>
+- `peakmmean` <small>(medium effect)</small>
+- `75%massperi`
+:::
+::: {.column width="50%"}
+**No effect at all**
+
+- `vtotinf` <small>(medium-high link to rperi)</small>
+- `mratInf1` (log)
+- `SpinBullock`
+- `snaptkpeaksnap`
+- `nsats`
+- `pkmsnap`
+- `mratinf`
+- `solMM`
+- `peritkpeaksnap`
+- `infsnapU` <small>(very mild link to rperi)</small>
+- `fml_b4inf` <small>(very mild link to rperi)</small>
+- `btoa`, `ctoa`
+- `25%massperi`
+- `inftkpeaksnap` <small>(imperceptible)</small>
+- `mclinf` <small>(mild-medium link to rperi)</small>
+- `fdmpk`
+:::
+::::
+
+---
+
+## Which Variables Affect Mass-Loss Timing? — Time to 50% mass
+
+:::: {.columns}
+::: {.column width="50%"}
+**Affects time to 50% mass**
+
+- `vperpinf` <small>(1-to-1 with rperi)</small>
+- `tsnaptktperi` <small>(mild link to rperi)</small>
+- `massinf`
+- `snaptkperisnap`
+- `tlookback_peri` <small>(medium effect on rperi)</small>
+- `snapperi` <small>(medium-high link to rperi)</small>
+- `snapinf` <small>(mild, medium link to rperi)</small>
+- `25%mass` <small>(faster 25% → faster 50%; medium link to rperi)</small>
+- `infsnapU` <small>(mild)</small>
+- `50%massperi`
+- `25%massperi`
+- `75%mass`
+:::
+::: {.column width="50%"}
+**No effect at all**
+
+- `vtotinf` <small>(medium-high link to rperi)</small>
+- `mratInf1` (log)
+- `SpinBullock` <small>(mild link to rperi)</small>
+- `snaptkpeaksnap`
+- `nsats`
+- `pkmsnap` <small>(negligible; medium link to rperi)</small>
+- `mratinf`
+- `solMM`
+- `btoa`, `ctoa`
+- `peritkpeaksnap`
+- `conc` <small>(mild link to rperi)</small>
+- `mclinf` <small>(high-medium link to rperi)</small>
+- `fdmpk`
+- `massinf`
+- `inftkpeaksnap`
+- `peakmmean`
+:::
+::::
+
+---
+
+## Variables Affecting Both 75% and 50% Mass Thresholds
+
+Variables that consistently show an effect regardless of how much mass has been lost:
+
+- `vperpinf` <small>(1-to-1 with rperi)</small>
+- `massinf`
+- `snaptkperisnap`
+- `tlookback_peri` <small>(mild-to-medium effect on rperi)</small>
+- `snapperi` <small>(mild to medium-high link to rperi)</small>
+- `snapinf` <small>(mild, medium link to rperi)</small>
+- `25%mass` <small>(medium link to rperi)</small>
+- `tsnaptktperi` <small>(link to rperi ranges from none to mild)</small>
+
+::: {.callout-tip}
+These are the variables that matter throughout the satellite's evolution, not just at one stage — the strongest candidates for a systematic, physically meaningful relationship with mass loss.
+:::
+
+## Summary So Far {.center}
+
+::: {.incremental .smaller}
+- The data itself isn't clear on what it shows. We need to translate it to something we can distinctly compare, but doing so systematically.
+- We find in individual variables (like `rperi`) that show strong effects on mass loss — but don't tell the whole story, we need to look at other variables.
+- The time-to-X%-mass histogram lets us compare the full population, discerning a systematic behavior in mass loss.
+- Contour plots reveal that some variables behind mass loss act **indirectly** through others (`vperpinf` → `rperi`). This means they're correlated.
+- Cluster-level variables (`conc`, `btoa`, `scaleoflastMM`) also have correlations, although they are repeated values (only 44 different values)
+- Next step: build on this understanding for machine learning models
+:::

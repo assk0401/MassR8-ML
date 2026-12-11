@@ -1,0 +1,137 @@
+/*-- scss:rules --*/
+
+/* ============================================================
+   Custom theme: "Dark Matter" — deep space palette
+   with a control variable for global font size.
+   ============================================================ */
+
+:root {
+  /* ── GLOBAL FONT SIZE CONTROL ──────────────────────────────
+     Change this single value to scale all text in the deck.
+     Default reveal.js base is 40px; try 32–48px. */
+  --r-main-font-size: 34px;
+
+  --r-background-color: #0b0e1a;
+  --r-main-color: #e8e8f0;
+  --r-heading-color: #9ad0ff;
+
+  --r-link-color: #7fd1ff;
+  --r-link-color-hover: #b3e5ff;
+
+  --r-selection-background-color: #3a4a7a;
+
+  --accent-blue: #4a7fd6;
+  --accent-tomato: #ff6f5e;
+  --accent-gold: #f2c14e;
+}
+
+.reveal {
+  font-size: var(--r-main-font-size);
+  background: radial-gradient(ellipse at top left, #10162b 0%, #0b0e1a 60%, #05060c 100%);
+  color: var(--r-main-color);
+}
+
+/* Headings */
+.reveal h1, .reveal h2, .reveal h3 {
+  color: var(--r-heading-color);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-shadow: 0 0 18px rgba(122, 178, 255, 0.25);
+}
+
+.reveal h1 { font-size: 1.7em; }
+.reveal h2 { font-size: 1.25em; border-bottom: 2px solid rgba(122,178,255,0.25); padding-bottom: 0.2em; }
+
+/* Subtitle on title slide */
+.reveal .subtitle {
+  color: #a9b4d0;
+  font-style: italic;
+}
+
+/* Links */
+.reveal a { color: var(--r-link-color); }
+.reveal a:hover { color: var(--r-link-color-hover); }
+
+/* Bold / emphasis pops with accent color */
+.reveal strong { color: var(--accent-gold); }
+
+/* Blockquotes */
+.reveal blockquote {
+  border-left: 4px solid var(--accent-blue);
+  background: rgba(255,255,255,0.03);
+  padding: 0.6em 1em;
+  font-style: italic;
+}
+
+/* Callout boxes (Quarto callouts) */
+.reveal .callout {
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+}
+
+.reveal .callout-note {
+  border-left: 5px solid var(--accent-blue);
+  background: rgba(74, 127, 214, 0.08);
+}
+
+.reveal .callout-tip {
+  border-left: 5px solid #4ecb8f;
+  background: rgba(78, 203, 143, 0.08);
+}
+
+.reveal .callout-important {
+  border-left: 5px solid var(--accent-tomato);
+  background: rgba(255, 111, 94, 0.08);
+}
+
+.reveal .callout-warning {
+  border-left: 5px solid var(--accent-gold);
+  background: rgba(242, 193, 78, 0.08);
+}
+
+/* Lists */
+.reveal ul, .reveal ol { line-height: 1.5em; }
+.reveal li::marker { color: var(--accent-blue); }
+
+/* Code blocks */
+.reveal pre {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 8px;
+}
+
+.reveal code {
+  color: #ffd479;
+}
+
+/* Images: soft glow frame */
+.reveal img {
+  border-radius: 6px;
+  box-shadow: 0 0 30px rgba(122, 178, 255, 0.15);
+}
+
+/* Slide footer */
+.reveal .slide-footer,
+.reveal .slide-number {
+  color: #6f7aa8;
+  opacity: 0.8;
+}
+
+/* Two-column layout spacing */
+.reveal .columns { gap: 1.5em; }
+
+/* Smaller class helper (already used in your qmd via {.smaller}) */
+.reveal .smaller {
+  font-size: 0.75em;
+}
+
+/* Subtle starfield accent on title slide background (optional decorative touch) */
+.reveal .slides > section:first-child {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, #ffffff55 1px, transparent 0),
+    radial-gradient(1px 1px at 80% 40%, #ffffff33 1px, transparent 0),
+    radial-gradient(1.5px 1.5px at 60% 80%, #ffffff44 1px, transparent 0),
+    radial-gradient(1px 1px at 30% 70%, #ffffff33 1px, transparent 0),
+    radial-gradient(1px 1px at 90% 90%, #ffffff33 1px, transparent 0);
+}

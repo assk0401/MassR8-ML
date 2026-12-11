@@ -1,0 +1,177 @@
+---
+title: "\"Tesis\" "
+format:
+  revealjs:
+        css: bootstrap.min.css
+        hide-cursor-time: 2000
+        theme: dark
+        slide-number: true
+        fig-align: center
+        transition: slide
+        background-transition: fade
+        highlight-style: github-dark
+        code-block-bg: true
+        code-block-border-left: "#e83e8c"
+        footer: "© 2026 Alexander Stolzenbach | Advisors: Pia Amigo & Rory Smith" 
+execute: 
+  echo: false
+title-slide-attributes: 
+  data-background-image: Logo_UTFSM.png
+  data-background-size: 15%
+  data-background-position: 2% 2%
+---
+
+## El Tiempo de Cruce Virial
+
+$t_{cross}$ es el tiempo característico que tarda un satélite en atravesar el cúmulo una vez. Depende de la masa del cúmulo:
+
+:::: {.columns}
+::: {.column width="50%"}
+**Cálculo de $R_{200}$**
+$$R_{200} = \left(\frac{3 \, M_{200}}{4\pi \cdot 200 \cdot \rho_{crit}}\right)^{1/3}$$
+
+con $\rho_{crit}$ la densidad crítica del universo a $z=0$.
+:::
+::: {.column width="50%"}
+**Cálculo de $V_{200}$**
+$$V_{200} = \sqrt{\frac{G \cdot M_{200}}{R_{200}}}$$
+
+**Tiempo de cruce**
+$$t_{cross} = \frac{R_{200}}{V_{200}} \quad [\text{Gyr}]$$
+:::
+::::
+
+---
+
+## Implementación
+
+```python
+from astropy import units as u, constants as const
+
+rho_crit = rho_crit_now.to(u.Msun / u.Mpc**3)
+
+# R200 desde M200
+df_sat['R200'] = (3 * 10**df_sat['mclinf'] /
+                  (4 * np.pi * 200 * rho_crit)) ** (1/3)  # Mpc
+
+# V200
+G = const.G.to(u.Mpc * u.Msun**-1 * (u.Mpc/u.s)**2)
+df_sat['V200'] = np.sqrt(G * 10**df_sat['mclinf'] / df_sat['R200'])
+
+# Tiempo de cruce en Gyr
+Gyr_to_s = u.s.to(u.Gyr)
+df_sat['t_cross_Gyr'] = (df_sat['R200'] / df_sat['V200']) * Gyr_to_s
+
+# Normalizar todas las variables de snap
+snap_cols = [col for col in df_sat.columns if 'snap' in col.lower()]
+for col in snap_cols:
+    df_sat[col] = df_sat[col] / df_sat['t_cross_Gyr']
+```
+
+
+---
+
+## Variables Normalizadas
+
+$$\tilde{t} = \frac{t}{t_{cross}}$$
+
+| Variable | Sin norm. | Con norm. |
+|----------|:---------:|:---------:|
+| Unidad | Gyr | $t_{cross}$ |
+| `halfsnap` típico | ~7 Gyr | ~1–2 $t_{cross}$ |
+| `snapinf` típico | ~8–10 Gyr | ~6–10 $t_{cross}$ |
+| Interpretación | tiempo absoluto | tiempo relativo al cúmulo |
+
+---
+
+##
+
+
+![](residuals_nonorm.png){.absolute top=0 left=0 width="100%"}
+
+![](residuals_norm.png){.absolute top=340 left=0 width="100%"}
+
+
+---
+
+## Comparación Directa
+
+| Métrica | Sin norm. | Con norm. | Cambio |
+|---------|:---------:|:---------:|:------:|
+| MAPE (all feat) | 30.86% | 30.92% | ≈ igual |
+| $r^2$ (all feat) | 0.44 | 0.44 | ≈ igual |
+| MAE (all feat) | 0.74 $t_{cross}$ | 0.51 $t_{cross}$ | **-31%** ✅ |
+| CV MAE (all feat) | 0.710 ± 0.095 | 0.492 ± 0.066 | **-31%** ✅ |
+| Dispersión CV (all feat) | ±0.095 | ±0.066 | **-30%** ✅ |
+
+## Modelo "Almost All" — Variables incluidas
+
+```{python}
+variables = {
+    'snaptkpeaksnap' : 'Tiempo snap→peak de masa',
+    'fdmpk'          : 'Fracción de masa al peak',
+    'fdminf'         : 'Fracción de masa al infall',
+    'peakmmean'      : 'Masa media al peak',
+    'massinf'        : 'Masa satélite al infall',
+    'mclinf'         : 'Masa cúmulo al infall',
+    'mratinf'        : 'Razón de masas',
+    'fml_b4inf'      : 'Fracción de masa antes del infall',
+    'vperpinf'       : 'Velocidad tangencial al infall',
+    'pkmsnap'        : 'Snap del peak de masa',
+    'snapinf'        : 'Snap del infall',
+    'snapperi'       : 'Snap del pericentro',
+    'rperi'          : 'Distancia al pericentro',
+    'inftkpeaksnap'  : 'Tiempo infall→peak',
+    'snaptkperisnap' : 'Tiempo snap→pericentro',
+    'peritkpeaksnap' : 'Tiempo peak→pericentro',
+    'tlookback_peri' : 'Lookback time al pericentro',
+    'tsnaptktperi'   : 'Δt snap→pericentro',
+    'conc'           : 'Concentración del halo',
+    'btoa'           : 'Eje b/a (forma del halo)',
+    'scaleoflastMM'  : 'Escala del último major merger',
+    'SpinBullock'    : 'Spin de Bullock',
+    'vradinf'        : 'Velocidad radial al infall',
+    'nsats'          : 'N° satélites del cúmulo',
+}
+
+for var, desc in variables.items():
+    print(f"  {var:<22} :  {desc}")
+```
+
+
+#
+
+:::{style="text-align: center" }
+
+```{=html}
+<div class="animated-rainbow-2" style="font-size: 2.5em">Gracias por su atencion!!</div>
+<div class="pyro">
+  <div class="before"></div>
+  <div class="after"></div>
+</div>
+```
+:::
+
+## Conclusión
+
+:::: {.columns}
+::: {.column width="55%"}
+**¿Qué ganamos con la normalización?**
+
+- Las variables de tiempo son ahora **comparables entre cúmulos** de distinta masa
+- El MAE baja ~31% en unidades físicas consistentes
+- La varianza del CV baja ~30% — el modelo **generaliza mejor** entre los 44 cúmulos
+- La estructura de los residuales es similar — la física capturada es la misma
+:::
+::: {.column width="45%"}
+**¿Qué no cambia?**
+
+- MAPE y $r^2$ son prácticamente idénticos
+- El ranking de modelos se mantiene: *Almost all* sigue siendo el mejor
+- La brecha Train/Test persiste — el modelo sigue limitado por su complejidad, no por las unidades
+
+::: {.callout-tip}
+La normalización es una mejora en **rigor físico**, no en capacidad predictiva bruta.
+:::
+:::
+::::

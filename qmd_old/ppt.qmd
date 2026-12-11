@@ -1,0 +1,229 @@
+---
+title: "\"Tesis\" "
+format:
+  revealjs:
+        css: bootstrap.min.css
+        hide-cursor-time: 2000
+        theme: dark
+        slide-number: true
+        fig-align: center
+        transition: slide
+        background-transition: fade
+        highlight-style: github-dark
+        code-block-bg: true
+        code-block-border-left: "#e83e8c"
+        footer: "© 2026 Alexander Stolzenbach | Advisors: Pia Amigo & Rory Smith" 
+        echo: false
+execute: 
+  echo: false
+title-slide-attributes: 
+  data-background-image: Logo_UTFSM.png
+  data-background-size: 15%
+  data-background-position: 2% 2%
+---
+
+
+## Los Datos: Variables Disponibles
+
+:::: {.columns}
+::: {.column width="50%"}
+**Variables físicas**
+
+- `rperi` — distancia al pericentro (norm. por R200)
+- `mratinf` — razón de masas al infall
+- `massinf`, `mclinf` — masas del satélite y cúmulo
+- `vradinf`, `vperpinf` — velocidades radial y tangencial
+- `conc`, `SpinBullock` — concentración y spin
+:::
+::: {.column width="50%"}
+**Variables de tiempo**
+
+- `snapinf` — snap del infall
+- `snapperi` — snap del pericentro
+- `peritkpeaksnap` — tiempo desde peak mass al pericentro
+- `tlookback_snap`, `tlookback_peri`
+
+**Target**
+
+- `halfsnap` — snap en que fdminf = 0.5 ✅
+:::
+::::
+
+---
+
+## Recapitulación: Dos Arrays de Trabajo
+
+`halfsnap` muestra una cola hacia valores altos:
+
+![](images/halfsnap_hist_0.png){width=65%}
+
+Se definió un **corte de outliers**:
+
+```python
+outmask = (df_sat['halfsnap'] < 5550) & (df_sat['halfsnap'] > 1190)
+df_satOut = df_sat[outmask]
+```
+
+→ `df_sat` (con outliers, n=1915) y `df_satOut` (sin outliers, n≈1630)
+
+---
+
+## Estrategia: 6 Modelos × 2 Datasets
+
+Se probaron _**6 combinaciones de features**_ con `DecisionTreeRegressor`:
+
+| Modelo | Features |
+|--------|----------|
+| **1** | `snapperi + vperpinf + snapinf` |
+| **2** | `massinf + rperi + snapinf` |
+| **3** | `mclinf + rperi + snapinf` |
+| **4** | Todas las features |
+| **5** | Solo variables de tiempo |
+| **6** | Solo variables físicas |
+
+Cada uno evaluado **con y sin outliers**.
+
+---
+
+## Resultados: Con Outliers {.smaller}
+
+![6 modelos entrenados con outliers](images/models_outliers_1.png)
+
+:::: {.columns}
+::: {.column width="50%"}
+| Modelo | MAPE | R² |
+|--------|------|----|
+| 1 snapperi+vperp+snapinf | 41.9% | 0.253 |
+| 2 massinf+rperi+snapinf | 40.7% | 0.347 |
+| 3 mclinf+rperi+snapinf | 41.2% | 0.308 |
+:::
+::: {.column width="50%"}
+| Modelo | MAPE | R² |
+|--------|------|----|
+| 4 All features | **38.8%** | **0.385** |
+| 5 Solo tiempo | **38.8%** | **0.385** |
+| 6 Solo físicas | 48.3% | 0.100 |
+:::
+::::
+
+::: {.callout-warning}
+Con outliers: **"todas las features" = "solo tiempo"** y usando var fisicas es peor
+:::
+
+---
+
+## Resultados: Sin Outliers {.smaller}
+
+![6 modelos entrenados sin outliers](images/models_no_outliers_1.png)
+
+:::: {.columns}
+::: {.column width="50%"}
+| Modelo | MAPE | R² |
+|--------|------|----|
+| 1 snapperi+vperp+snapinf | 22.4% | 0.396 |
+| 2 massinf+rperi+snapinf | 21.8% | 0.480 |
+| **3 mclinf+rperi+snapinf** | **18.6%** | **0.567** |
+:::
+::: {.column width="50%"}
+| Modelo | MAPE | R² |
+|--------|------|----|
+| 4 All features | 22.5% | 0.439 |
+| 5 Solo tiempo | 22.5% | 0.439 |
+| 6 Solo físicas | 35.8% | 0.058 |
+:::
+::::
+
+::: {.callout-note}
+Sin outliers: **`vradinf + rperi + snapinf` gana con solo 18.6% de error** y tiene sentido físico(?)
+:::
+
+---
+
+
+## El Cambio Más Importante — Con Outliers
+
+**Modelo con poco error:** `peritkpeaksnap + fdmpk + snapinf` → MAPE: **37.57%**
+
+| Swap realizado | MAPE | Δ MAPE |
+|----------------|:----:|:------:|
+| `fdmpk` → `rperi` | 38.18% | +0.61% ❌ |
+| `peritkpeaksnap` → `rperi` | 38.97% | +1.40% ❌ |
+| `peritkpeaksnap` → `vtotinf` | 46.82% | +9.25% ❌❌ |
+
+::: {.callout-warning}
+**`snapinf` = `tlookback_snap`** (Δ = 0.00%): son variables idénticas, el modelo no distingue entre ellas. El modelo óptimo con outliers no tiene una interpretación física clara — mezcla tiempos orbitales (`peritkpeaksnap`) con fracciones de masa (`fdmpk`).
+:::
+
+---
+
+## El Cambio Más Importante — Sin Outliers
+
+**Mejor modelo:** `vradinf + rperi + tlookback_snap` → MAPE: **18.15%**
+
+| Swap realizado | MAPE | Δ MAPE |
+|----------------|:----:|:------:|
+| `vradinf` → `btoa` | 18.81% | +0.66% ≈ |
+| `vradinf` → `snaptkpeaksnap` = `inftkpeaksnap` | 18.82% | +0.68% ≈ |
+| `rperi` → cualquier variable | >24% | **+6.6 a +12.1%** ❌❌ |
+| `tlookback_snap` → `mratinf` | 42.81% | **+24.7%** ❌❌❌ |
+
+::: {.callout-important}
+**Equivalencias descubiertas:** `vradinf` ≈ `snaptkpeaksnap` ≈ `inftkpeaksnap` ≈ `btoa` (Δ < 0.7%) y `tlookback_snap` = `snapinf` (Δ = +0.44%). El **peor swap** es `tlookback_snap` → `mratinf` (+24.7%). `rperi` sigue siendo irremplazable (+8.9 a +12.1%).
+:::
+
+
+## Curvas de Aprendizaje — Con Outliers
+
+![LC con outliers](images/learning_curves_outliers.png)
+
+::: {.incremental}
+- El Test MAE baja levemente pero se estabiliza — el modelo no logra generalizar bien
+- La diferencia Train/Test indica **overfitting**: el árbol memoriza los datos de entrenamiento
+- Agregar más datos reduce levemente el gap pero no lo cierra
+:::
+
+---
+
+## Curvas de Aprendizaje — Sin Outliers
+
+![LC sin outliers](images/learning_curves_no_outliers.png)
+
+::: {.incremental}
+- El Test MAE baja significativamente
+- El Train MAE sube con más datos — señal típica de que el modelo tiene **capacidad limitada**
+- El sistema se beneficia de más datos, pero sigue sin converger completamente
+:::
+
+---
+
+
+
+---
+
+## Resumen Final {.center}
+
+| | Con Outliers | Sin Outliers |
+|---|:---:|:---:|
+| Mejor MAPE | 38.8% | **18.6%** |
+| Mejor R² | 0.385 | **0.567** |
+| Features ganadoras | tiempo + mix | `vradinf + rperi + snapinf` |
+| Interpretación física | ❌ | ✅ |
+| Tope en aprendizaje | ✅ | parcial |
+
+::: {.callout-important}
+Los outliers no son solo ruido: **distorsionan cuáles variables parecen importantes**.
+Sin ellos, el modelo encuentra la señal física real.
+:::
+
+## 
+
+:::{style="text-align: center" }
+
+```{=html}
+<div class="animated-rainbow-2" style="font-size: 2.5em">Gracias por su atencion!!</div>
+<div class="pyro">
+  <div class="before"></div>
+  <div class="after"></div>
+</div>
+```
+:::

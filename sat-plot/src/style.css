@@ -1,0 +1,62 @@
+body {
+  margin: 0;
+  background: white;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+#app {
+  width: min(100%, 1000px);
+  margin: 24px auto;
+}
+
+svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.axis path,
+.axis line {
+  stroke: black;
+  stroke-width: 1.2px;
+}
+
+.axis text {
+  fill: black;
+  font-size: 16px;
+}
+
+.axis-label {
+  fill: black;
+  font-size: 20px;
+}
+
+.evolution-line {
+  fill: none;
+  stroke: steelblue;
+  stroke-width: 4px;
+}
+
+.start-marker {
+  fill: steelblue;
+}
+
+.end-marker {
+  fill: red;
+}
+
+.target-marker {
+  fill: #ef8a62;
+  stroke: #ef8a62;
+}
+
+.custom-tick {
+  stroke: black;
+  stroke-width: 1.5px;
+}
+
+.tick-label,
+.annotation {
+  fill: black;
+  font-size: 16px;
+}
